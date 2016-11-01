@@ -1,4 +1,6 @@
 use std::fmt;
+use std::str::FromStr;
+use std::error::Error;
 
 #[derive(Default)]
 #[derive(Debug)]
@@ -7,22 +9,39 @@ pub struct Bigint {
     digits: Vec<u8>,
 }
 
-impl<'a> From<&'a str> for Bigint {
-    fn from(s: &'a str) -> Bigint {
-        let mut self_: Bigint = Bigint {..Default::default()};
+#[derive(Debug)]
+pub struct ParseError(());
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, fmt: &mut fmt::Formatter) -> fmt::Result {
+        fmt.write_str(self.description())
+    }
+}
+
+impl Error for ParseError {
+    fn description(&self) -> &str {
+        "garbage in input"
+    }
+}
+
+impl FromStr for Bigint {
+    type Err = ParseError;
+
+    fn from_str(s: &str) -> Result<Bigint, ParseError> {
+        let mut bigint: Bigint = Bigint {..Default::default()};
         let mut chars = s.chars().peekable();
         match chars.peek() {
             Some(&'+') => { chars.next(); }
-            Some(&'-') => { self_.negative = true; chars.next(); }
+            Some(&'-') => { bigint.negative = true; chars.next(); }
             _ => ()
         }
         for c in chars {
-            let d = c.to_digit(10).unwrap(); // XXX implement TryFrom?
-            self_.digits.push(d as u8);
+            let d = try!(c.to_digit(10).ok_or(ParseError(())));
+            bigint.digits.push(d as u8);
         }
-        self_.digits.reverse();
-        self_.normalize();
-        self_
+        bigint.digits.reverse();
+        bigint.normalize();
+        Ok(bigint)
     }
 }
 
@@ -51,6 +70,6 @@ impl Bigint {
 
 impl fmt::Display for Bigint {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}", String::from(self))
+        f.write_str(&String::from(self))
     }
 }
