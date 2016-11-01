@@ -3,6 +3,7 @@ use std::str::FromStr;
 use std::error::Error;
 
 use std::ops::AddAssign;
+use std::ops::Add;
 
 type DigVec = Vec<u8>;
 
@@ -93,6 +94,16 @@ fn add_digits(lhs: &mut DigVec, rhs: &DigVec) {
 impl AddAssign for Bigint {
     fn add_assign(&mut self, rhs: Bigint) {
         add_digits(&mut self.digits, &rhs.digits);
+    }
+}
+
+impl Add for Bigint {
+    type Output = Bigint;
+
+    fn add(self, rhs: Bigint) -> Bigint {
+        let mut lhs = self;
+        lhs += rhs;
+        return lhs;
     }
 }
 

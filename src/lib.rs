@@ -26,7 +26,7 @@ mod tests {
     }
 
     #[test]
-    fn add() {
+    fn add_assign() {
         // simplest case
         let mut x: Bigint = "15".parse().unwrap();
         let y: Bigint = "11".parse().unwrap();
@@ -50,5 +50,13 @@ mod tests {
         let y: Bigint = "1".parse().unwrap();
         x += y;
         assert!(String::from(&x) == "100");
+    }
+
+    #[test]
+    fn add() {
+        // simplest case
+        let x: Bigint = "15".parse().unwrap();
+        let y: Bigint = "11".parse().unwrap();
+        assert!(String::from(&(x + y)) == "26");
     }
 }
