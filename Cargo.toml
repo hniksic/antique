@@ -3,4 +3,7 @@ name = "antique"
 version = "0.1.0"
 authors = ["Hrvoje Niksic <hniksic@gmail.com>"]
 
+[lib]
+path = "src/lib.rs"
+
 [dependencies]
