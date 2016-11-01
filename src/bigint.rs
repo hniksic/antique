@@ -5,13 +5,19 @@ use std::error::Error;
 use std::ops::AddAssign;
 use std::ops::Add;
 use std::ops::Neg;
+use std::ops::SubAssign;
+use std::ops::Sub;
+
+use std::cmp::Ord;
+use std::cmp::Ordering;
 
 type DigVec = Vec<u8>;
 
 #[derive(Default)]
 #[derive(Debug)]
-#[derive(PartialEq)]
 #[derive(Eq)]
+#[derive(PartialEq)]
+#[derive(Clone)]
 pub struct Bigint {
     negative: bool,
     digits: DigVec,
@@ -94,9 +100,36 @@ fn add_digits(lhs: &mut DigVec, rhs: &DigVec) {
     lhs.extend(more);
 }
 
+fn sub_digits(lhs: &mut DigVec, rhs: &DigVec) {
+    let mut it_lhs = lhs.iter_mut();
+    let mut it_rhs = rhs.iter().peekable();
+
+    let mut carry = 0u8;
+    while it_rhs.peek().is_some() || carry != 0 {
+        let mut d1 = it_lhs.next().unwrap();
+        let decval = it_rhs.next().unwrap_or(&0) + carry;
+        if *d1 >= decval {
+            *d1 -= decval;
+            carry = 0;
+        }
+        else {
+            *d1 += 10 - decval;
+            carry = 1;
+        }
+    }
+    assert!(carry == 0);
+}
+
 impl AddAssign for Bigint {
     fn add_assign(&mut self, rhs: Bigint) {
-        add_digits(&mut self.digits, &rhs.digits);
+        match (self.negative, rhs.negative) {
+            (false, true)
+                => *self -= -rhs,
+            (true, false)
+                => *self = -(-self.clone() - rhs),
+            (true, true) | (false, false)
+                => add_digits(&mut self.digits, &rhs.digits),
+        }
     }
 }
 
@@ -114,10 +147,92 @@ impl Neg for Bigint {
     type Output = Bigint;
 
     fn neg(self) -> Bigint {
-        let mut copy = self;
+        -&self
+    }
+}
+
+impl<'a> Neg for &'a Bigint {
+    type Output = Bigint;
+
+    fn neg(self) -> Bigint {
+        let mut copy = self.clone();
         if !copy.digits.is_empty() {
             copy.negative = !copy.negative;
         }
+        return copy;
+    }
+}
+
+fn cmp_digits(lhs: &DigVec, rhs: &DigVec) -> Ordering {
+    let len_cmp = lhs.len().cmp(&rhs.len());
+    if len_cmp != Ordering::Equal {
+        return len_cmp
+    }
+    for (d1, d2) in lhs.iter().zip(rhs.iter()).rev() {
+        let cmp = d1.cmp(d2);
+        if cmp != Ordering::Equal {
+            return cmp
+        }
+    }
+    Ordering::Equal
+}
+
+impl PartialOrd for Bigint {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Bigint {
+    fn cmp(&self, rhs: &Self) -> Ordering {
+        match (self.negative, rhs.negative) {
+            (false, true) => Ordering::Greater,
+            (true, false) => Ordering::Less,
+            (false, false) => cmp_digits(&self.digits, &rhs.digits),
+            (true, true) => match cmp_digits(&self.digits, &rhs.digits) {
+                Ordering::Greater => Ordering::Less,
+                Ordering::Less => Ordering::Greater,
+                Ordering::Equal => Ordering::Equal,
+            }
+        }
+    }
+}
+
+impl SubAssign for Bigint {
+    fn sub_assign(&mut self, rhs: Bigint) {
+        match (self.negative, rhs.negative) {
+            (false, true)
+                => *self += -rhs,
+            (true, false)
+                => *self = -(-self.clone() + rhs),
+            (true, true) | (false, false)
+                =>
+                if *self < rhs {
+                    *self = -(&-rhs - self)
+                } else {
+                    sub_digits(&mut self.digits, &rhs.digits);
+                    self.normalize();
+                },
+        }
+    }
+}
+
+impl Sub for Bigint {
+    type Output = Bigint;
+
+    fn sub(self, rhs: Bigint) -> Bigint {
+        let mut copy = self;
+        copy -= rhs;
+        return copy;
+    }
+}
+
+impl<'a> Sub for &'a Bigint {
+    type Output = Bigint;
+
+    fn sub(self, rhs: &'a Bigint) -> Bigint {
+        let mut copy = self.clone();
+        copy -= rhs.clone();
         return copy;
     }
 }
