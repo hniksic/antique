@@ -2,11 +2,15 @@ use std::fmt;
 use std::str::FromStr;
 use std::error::Error;
 
+use std::ops::AddAssign;
+
+type DigVec = Vec<u8>;
+
 #[derive(Default)]
 #[derive(Debug)]
 pub struct Bigint {
     negative: bool,
-    digits: Vec<u8>,
+    digits: DigVec,
 }
 
 #[derive(Debug)]
@@ -55,9 +59,40 @@ impl<'a> From<&'a Bigint> for String {
             false => String::new(),
             true => String::from("-"),
         };
-        ret.extend(bigint.digits.iter()
+        ret.extend(bigint.digits.iter().rev()
                    .map(|d| (d + '0' as u8) as char));
         ret
+    }
+}
+
+fn add_digits(lhs: &mut DigVec, rhs: &DigVec) {
+    let mut more: DigVec = vec![];
+
+    {
+        let mut it_lhs = lhs.iter_mut();
+        let mut it_rhs = rhs.iter().peekable();
+
+        let mut carry = 0u8;
+
+        while it_rhs.peek().is_some() || carry != 0 {
+            let mut d1 = it_lhs.next().unwrap_or_else(|| {
+                more.push(0);
+                more.last_mut().unwrap()
+            });
+            let d2 = *it_rhs.next().unwrap_or(&0);
+
+            let sum = *d1 + d2 + carry;
+            *d1 = sum % 10;
+            carry = sum / 10;
+        }
+    }
+
+    lhs.extend(more);
+}
+
+impl AddAssign for Bigint {
+    fn add_assign(&mut self, rhs: Bigint) {
+        add_digits(&mut self.digits, &rhs.digits);
     }
 }
 

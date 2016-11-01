@@ -24,4 +24,31 @@ mod tests {
             }).join().is_err());
         }
     }
+
+    #[test]
+    fn add() {
+        // simplest case
+        let mut x: Bigint = "15".parse().unwrap();
+        let y: Bigint = "11".parse().unwrap();
+        x += y;
+        assert!(String::from(&x) == "26");
+
+        // different number of digits
+        let mut x: Bigint = "15".parse().unwrap();
+        let y: Bigint = "1".parse().unwrap();
+        x += y;
+        assert!(String::from(&x) == "16");
+
+        // carry
+        let mut x: Bigint = "15".parse().unwrap();
+        let y: Bigint = "18".parse().unwrap();
+        x += y;
+        assert!(String::from(&x) == "33");
+
+        // carry and an additional digit
+        let mut x: Bigint = "99".parse().unwrap();
+        let y: Bigint = "1".parse().unwrap();
+        x += y;
+        assert!(String::from(&x) == "100");
+    }
 }
