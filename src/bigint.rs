@@ -4,6 +4,7 @@ use std::error::Error;
 
 use std::ops::AddAssign;
 use std::ops::Add;
+use std::ops::Neg;
 
 type DigVec = Vec<u8>;
 
@@ -103,9 +104,21 @@ impl Add for Bigint {
     type Output = Bigint;
 
     fn add(self, rhs: Bigint) -> Bigint {
-        let mut lhs = self;
-        lhs += rhs;
-        return lhs;
+        let mut copy = self;
+        copy += rhs;
+        return copy;
+    }
+}
+
+impl Neg for Bigint {
+    type Output = Bigint;
+
+    fn neg(self) -> Bigint {
+        let mut copy = self;
+        if !copy.digits.is_empty() {
+            copy.negative = !copy.negative;
+        }
+        return copy;
     }
 }
 
@@ -116,6 +129,9 @@ impl Bigint {
         let digits = &mut self.digits;
         while let Some(&0) = digits.last() {
             digits.pop();
+        }
+        if digits.is_empty() {
+            self.negative = false;
         }
     }
 }

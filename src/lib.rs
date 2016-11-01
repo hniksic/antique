@@ -58,4 +58,10 @@ mod tests {
         assert!(15.as_bigint() + 11.as_bigint() == 26.as_bigint());
         assert!(99.as_bigint() + 1.as_bigint() == 100.as_bigint());
     }
+
+    #[test]
+    fn neg() {
+        assert!(-(15.as_bigint()) == (-15).as_bigint());
+        assert!(-((-15).as_bigint()) == 15.as_bigint());
+    }
 }
