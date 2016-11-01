@@ -35,6 +35,10 @@ impl FromStr for Bigint {
             Some(&'-') => { bigint.negative = true; chars.next(); }
             _ => ()
         }
+        // reject string without digits
+        if chars.peek().is_none() {
+            return Err(ParseError(()));
+        }
         for c in chars {
             let d = try!(c.to_digit(10).ok_or(ParseError(())));
             bigint.digits.push(d as u8);
@@ -64,8 +68,6 @@ impl Bigint {
             digits.pop();
         }
     }
-
-    
 }
 
 impl fmt::Display for Bigint {
