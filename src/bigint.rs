@@ -9,6 +9,8 @@ type DigVec = Vec<u8>;
 
 #[derive(Default)]
 #[derive(Debug)]
+#[derive(PartialEq)]
+#[derive(Eq)]
 pub struct Bigint {
     negative: bool,
     digits: DigVec,
@@ -109,6 +111,8 @@ impl Add for Bigint {
 
 impl Bigint {
     fn normalize(&mut self) {
+        // remove trailing zeros - this is important for
+        // equality/ordering checks, and for general sanity
         let digits = &mut self.digits;
         while let Some(&0) = digits.last() {
             digits.pop();

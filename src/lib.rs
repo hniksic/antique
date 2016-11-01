@@ -5,14 +5,23 @@ mod tests {
     use bigint::Bigint;
     use std::thread;
 
+    trait AsBigint {
+        fn as_bigint(self) -> Bigint;
+    }
+    impl AsBigint for i32 {
+        fn as_bigint(self) -> Bigint {
+            self.to_string().parse().unwrap()
+        }
+    }
+
     #[test]
     fn parse_good() {
         let x: Bigint = "0123".parse().unwrap();
-        assert!(String::from(&x) == "123");
+        assert!(x.to_string() == "123");
         let x: Bigint = "-123".parse().unwrap();
-        assert!(String::from(&x) == "-123");
+        assert!(x.to_string() == "-123");
         let x: Bigint = "+123".parse().unwrap();
-        assert!(String::from(&x) == "123");
+        assert!(x.to_string() == "123");
     }
 
     #[test]
@@ -27,36 +36,26 @@ mod tests {
 
     #[test]
     fn add_assign() {
-        // simplest case
-        let mut x: Bigint = "15".parse().unwrap();
-        let y: Bigint = "11".parse().unwrap();
-        x += y;
-        assert!(String::from(&x) == "26");
-
-        // different number of digits
-        let mut x: Bigint = "15".parse().unwrap();
-        let y: Bigint = "1".parse().unwrap();
-        x += y;
-        assert!(String::from(&x) == "16");
-
-        // carry
-        let mut x: Bigint = "15".parse().unwrap();
-        let y: Bigint = "18".parse().unwrap();
-        x += y;
-        assert!(String::from(&x) == "33");
-
-        // carry and an additional digit
-        let mut x: Bigint = "99".parse().unwrap();
-        let y: Bigint = "1".parse().unwrap();
-        x += y;
-        assert!(String::from(&x) == "100");
+        for &(s1, s2, expected) in [
+            // simplest case
+            (15, 11, 26),
+            // different number of digits
+            (15, 1, 16),
+            // carry
+            (15, 18, 33),
+            // carry and an additional digit
+            (99, 1, 100),
+        ].iter() {
+            let mut x = s1.as_bigint();
+            let y = s2.as_bigint();
+            x += y;
+            assert!(x == expected.as_bigint());
+        }
     }
 
     #[test]
     fn add() {
-        // simplest case
-        let x: Bigint = "15".parse().unwrap();
-        let y: Bigint = "11".parse().unwrap();
-        assert!(String::from(&(x + y)) == "26");
+        assert!(15.as_bigint() + 11.as_bigint() == 26.as_bigint());
+        assert!(99.as_bigint() + 1.as_bigint() == 100.as_bigint());
     }
 }
