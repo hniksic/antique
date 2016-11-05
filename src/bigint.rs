@@ -398,3 +398,54 @@ impl fmt::Display for Bigint {
         f.write_str(&String::from(self))
     }
 }
+
+impl From<i64> for Bigint {
+    fn from(mut num: i64) -> Bigint {
+        let mut bigint: Bigint = Bigint {..Default::default()};
+        if num < 0 {
+            bigint.negative = true;
+            num = -num;
+        }
+        while num != 0 {
+            bigint.digits.push((num % 10) as u8);
+            num /= 10;
+        }
+        bigint
+    }
+}
+
+impl From<u64> for Bigint {
+    fn from(mut num: u64) -> Bigint {
+        let mut bigint: Bigint = Bigint {..Default::default()};
+        while num != 0 {
+            bigint.digits.push((num % 10) as u8);
+            num /= 10;
+        }
+        bigint
+    }
+}
+
+macro_rules! define_signed_conv {
+    ($t: ty) => {
+        impl From<$t> for Bigint {
+            fn from(num: $t) -> Bigint { Bigint::from(num as i64) }
+        }
+    }
+}
+macro_rules! define_unsigned_conv {
+    ($t: ty) => {
+        impl From<$t> for Bigint {
+            fn from(num: $t) -> Bigint { Bigint::from(num as u64) }
+        }
+    }
+}
+
+define_signed_conv!(i8);
+define_signed_conv!(i16);
+define_signed_conv!(i32);
+define_signed_conv!(f64);
+define_signed_conv!(f32);
+
+define_unsigned_conv!(u8);
+define_unsigned_conv!(u16);
+define_unsigned_conv!(u32);

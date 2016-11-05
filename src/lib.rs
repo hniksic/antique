@@ -5,13 +5,12 @@ mod tests {
     use bigint::Bigint;
     use std::thread;
 
+    // it's easier to type 10.as_bigint() that Bigint::from(10)
     trait AsBigint {
         fn as_bigint(self) -> Bigint;
     }
     impl AsBigint for i32 {
-        fn as_bigint(self) -> Bigint {
-            self.to_string().parse().unwrap()
-        }
+        fn as_bigint(self) -> Bigint {Bigint::from(self)}
     }
 
     #[test]
@@ -106,5 +105,11 @@ mod tests {
             println!("-> {} / {} = {}", op1.as_bigint(), op2.as_bigint(), result);
             assert!(result == expected.as_bigint());
         }
+    }
+
+    #[test]
+    fn conv() {
+        assert!(Bigint::from(12.5f64) == 12.as_bigint());
+        assert!(Bigint::from(3.14f32) == 3.as_bigint());
     }
 }
