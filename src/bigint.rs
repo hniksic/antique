@@ -2,15 +2,9 @@ use std::fmt;
 use std::str::FromStr;
 use std::error::Error;
 
-use std::ops::AddAssign;
-use std::ops::Add;
+use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign, RemAssign};
+use std::ops::{Add, Sub, Mul, Div, Rem};
 use std::ops::Neg;
-use std::ops::SubAssign;
-use std::ops::Sub;
-use std::ops::MulAssign;
-use std::ops::Mul;
-use std::ops::DivAssign;
-use std::ops::Div;
 
 use std::cmp::Ord;
 use std::cmp::Ordering;
@@ -370,7 +364,7 @@ fn div_digits(lhs: &DigVec, rhs: &DigVec) -> (DigVec, DigVec) {
 impl DivAssign for Bigint {
     fn div_assign(&mut self, rhs: Bigint) {
         if rhs.digits.is_empty() {
-            panic!("division by zero");
+            panic!("division or modulo by zero");
         }
         let (digits, _) = div_digits(&self.digits, &rhs.digits);
         self.digits = digits;
@@ -397,6 +391,37 @@ impl<'a> Div for &'a Bigint {
     fn div(self, rhs: &'a Bigint) -> Bigint {
         let mut copy = self.clone();
         copy /= rhs.clone();
+        copy
+    }
+}
+
+impl RemAssign for Bigint {
+    fn rem_assign(&mut self, rhs: Bigint) {
+        if rhs.digits.is_empty() {
+            panic!("division or modulo by zero");
+        }
+        let (_, digits) = div_digits(&self.digits, &rhs.digits);
+        self.digits = digits;
+        self.normalize();
+    }
+}
+
+impl Rem for Bigint {
+    type Output = Bigint;
+
+    fn rem(self, rhs: Bigint) -> Bigint {
+        let mut copy = self;
+        copy %= rhs;
+        copy
+    }
+}
+
+impl<'a> Rem for &'a Bigint {
+    type Output = Bigint;
+
+    fn rem(self, rhs: &'a Bigint) -> Bigint {
+        let mut copy = self.clone();
+        copy %= rhs.clone();
         copy
     }
 }

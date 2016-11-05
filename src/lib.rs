@@ -108,6 +108,21 @@ mod tests {
     }
 
     #[test]
+    fn rem() {
+        for &(op1, op2) in [
+            (1, 1), (19, 11), (0, 10), (100, 101), (1, 100), (10, 10), (13, 3),
+        ].iter() {
+            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
+                let result = op1.as_bigint() % op2.as_bigint();
+                let expected = op1 % op2;
+                println!("{} / {} = {}", op1, op2, expected);
+                println!("-> {} / {} = {}", op1.as_bigint(), op2.as_bigint(), result);
+                assert!(result == expected.as_bigint());
+            }
+        }
+    }
+
+    #[test]
     fn conv() {
         assert!(Bigint::from(12.5f64) == 12.as_bigint());
         assert!(Bigint::from(3.14f32) == 3.as_bigint());
