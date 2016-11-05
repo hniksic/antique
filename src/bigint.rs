@@ -53,6 +53,14 @@ impl Bigint {
                    .map(|d| (d + '0' as u8) as char));
         out
     }
+
+    pub fn pow(self, exp: u64) -> Bigint {
+        let mut ret = Bigint::from(1);
+        for _ in 0..exp {
+            ret *= self.clone();
+        }
+        ret
+    }
 }
 
 #[derive(Debug)]

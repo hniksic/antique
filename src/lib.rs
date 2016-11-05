@@ -112,4 +112,15 @@ mod tests {
         assert!(Bigint::from(12.5f64) == 12.as_bigint());
         assert!(Bigint::from(3.14f32) == 3.as_bigint());
     }
+
+    #[test]
+    fn pow() {
+        assert!(2.as_bigint().pow(3) == 8.as_bigint());
+        assert!(100.as_bigint().pow(0) == 1.as_bigint());
+        assert!(0.as_bigint().pow(0) == 1.as_bigint());
+        assert!(13.as_bigint().pow(55).to_string()
+                == "18487763498758903017821863604872883745551547783010632046513957");
+        assert!(10.as_bigint().pow(100).to_string()
+                == "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
+    }
 }
