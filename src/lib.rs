@@ -79,4 +79,19 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn mul() {
+        for &(op1, op2) in [
+            (1, 1), (19, 11), (100, 0), (100, 101), (1, 100), (10, 10)
+        ].iter() {
+            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
+                let expected = op1 * op2;
+                println!("{} * {} = {}", op1, op2, expected);
+                println!("-> {} * {} = {}", op1.as_bigint(), op2.as_bigint(),
+                         op1.as_bigint() * op2.as_bigint());
+                assert!(op1.as_bigint() * op2.as_bigint() == expected.as_bigint());
+            }
+        }
+    }
 }
