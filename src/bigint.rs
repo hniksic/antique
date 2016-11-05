@@ -146,8 +146,11 @@ impl Add for Bigint {
 impl Neg for Bigint {
     type Output = Bigint;
 
-    fn neg(self) -> Bigint {
-        -&self
+    fn neg(mut self) -> Bigint {
+        if !self.digits.is_empty() {
+            self.negative = !self.negative;
+        }
+        self
     }
 }
 
@@ -155,11 +158,7 @@ impl<'a> Neg for &'a Bigint {
     type Output = Bigint;
 
     fn neg(self) -> Bigint {
-        let mut copy = self.clone();
-        if !copy.digits.is_empty() {
-            copy.negative = !copy.negative;
-        }
-        return copy;
+        -self.clone()
     }
 }
 
