@@ -2,8 +2,8 @@ use std::fmt;
 use std::str::FromStr;
 use std::error::Error;
 
-use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign, RemAssign};
-use std::ops::{Add, Sub, Mul, Div, Rem};
+use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign, RemAssign, ShrAssign, ShlAssign};
+use std::ops::{Add, Sub, Mul, Div, Rem, Shr, Shl};
 use std::ops::Neg;
 
 use std::cmp::Ord;
@@ -422,6 +422,42 @@ impl<'a> Rem for &'a Bigint {
     fn rem(self, rhs: &'a Bigint) -> Bigint {
         let mut copy = self.clone();
         copy %= rhs.clone();
+        copy
+    }
+}
+
+impl ShrAssign<u64> for Bigint {
+    fn shr_assign(&mut self, rhs: u64) {
+        for _ in 0..rhs {
+            *self /= Bigint::from(2);
+        }
+    }
+}
+
+impl Shr<u64> for Bigint {
+    type Output = Bigint;
+
+    fn shr(self, rhs: u64) -> Bigint {
+        let mut copy = self;
+        copy >>= rhs;
+        copy
+    }
+}
+
+impl ShlAssign<u64> for Bigint {
+    fn shl_assign(&mut self, rhs: u64) {
+        for _ in 0..rhs {
+            *self *= Bigint::from(2);
+        }
+    }
+}
+
+impl Shl<u64> for Bigint {
+    type Output = Bigint;
+
+    fn shl(self, rhs: u64) -> Bigint {
+        let mut copy = self;
+        copy <<= rhs;
         copy
     }
 }

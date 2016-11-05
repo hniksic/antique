@@ -138,4 +138,13 @@ mod tests {
         assert!(10.as_bigint().pow(100).to_string()
                 == "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
     }
+
+    #[test]
+    fn shift() {
+        assert!(1.as_bigint() << 10 == 1024.as_bigint());
+        assert!(5.as_bigint() << 0 == 5.as_bigint());
+        assert!(13.as_bigint() >> 2 == 3.as_bigint());
+        assert!(1.as_bigint() >> 10 == 0.as_bigint());
+        assert!(5.as_bigint() >> 0 == 5.as_bigint());
+    }
 }
