@@ -9,6 +9,8 @@ use std::ops::SubAssign;
 use std::ops::Sub;
 use std::ops::MulAssign;
 use std::ops::Mul;
+use std::ops::DivAssign;
+use std::ops::Div;
 
 use std::cmp::Ord;
 use std::cmp::Ordering;
@@ -19,6 +21,12 @@ type DigVec = Vec<u8>;
 //     let out = String::new();
 //     Bigint::print_digits(dv, out)
 // }
+
+fn normalize_digits(digits: &mut DigVec) {
+    while let Some(&0) = digits.last() {
+        digits.pop();
+    }
+}
 
 #[derive(Default)]
 #[derive(Debug)]
@@ -34,11 +42,8 @@ impl Bigint {
     fn normalize(&mut self) {
         // remove trailing zeros - this is important for
         // equality/ordering checks, and for general sanity
-        let digits = &mut self.digits;
-        while let Some(&0) = digits.last() {
-            digits.pop();
-        }
-        if digits.is_empty() {
+        normalize_digits(&mut self.digits);
+        if self.digits.is_empty() {
             self.negative = false;
         }
     }
@@ -164,7 +169,7 @@ impl Add for Bigint {
     fn add(self, rhs: Bigint) -> Bigint {
         let mut copy = self;
         copy += rhs;
-        return copy;
+        copy
     }
 }
 
@@ -247,7 +252,7 @@ impl Sub for Bigint {
     fn sub(self, rhs: Bigint) -> Bigint {
         let mut copy = self;
         copy -= rhs;
-        return copy;
+        copy
     }
 }
 
@@ -257,11 +262,11 @@ impl<'a> Sub for &'a Bigint {
     fn sub(self, rhs: &'a Bigint) -> Bigint {
         let mut copy = self.clone();
         copy -= rhs.clone();
-        return copy;
+        copy
     }
 }
 
-fn mult_by_single(dv: &DigVec, d: u8) -> DigVec {
+fn mul_by_single(dv: &DigVec, d: u8) -> DigVec {
     if d == 0 {
         let ret = vec![];
         return ret
@@ -275,20 +280,20 @@ fn mult_by_single(dv: &DigVec, d: u8) -> DigVec {
     let mut carry = 0u8;
     while it.peek().is_some() || carry != 0 {
         let d1 = *it.next().unwrap_or(&0u8);
-        let mult = d1 * d + carry;
-        ret.push(mult % 10);
-        carry = mult / 10;
+        let mul = d1 * d + carry;
+        ret.push(mul % 10);
+        carry = mul / 10;
     }
 
     ret
 }
 
-fn mult_digits(lhs: &DigVec, rhs: &DigVec) -> DigVec {
+fn mul_digits(lhs: &DigVec, rhs: &DigVec) -> DigVec {
     let mut accum: DigVec = vec![];
 
     for &rhs_digit in rhs.iter().rev() {
         accum.insert(0, 0);
-        let mbs = mult_by_single(lhs, rhs_digit);
+        let mbs = mul_by_single(lhs, rhs_digit);
         add_digits(&mut accum, &mbs);
     }
 
@@ -298,9 +303,9 @@ fn mult_digits(lhs: &DigVec, rhs: &DigVec) -> DigVec {
 impl MulAssign for Bigint {
     fn mul_assign(&mut self, rhs: Bigint) {
         if rhs.digits.len() < self.digits.len() {
-            self.digits = mult_digits(&self.digits, &rhs.digits);
+            self.digits = mul_digits(&self.digits, &rhs.digits);
         } else {
-            self.digits = mult_digits(&rhs.digits, &self.digits);
+            self.digits = mul_digits(&rhs.digits, &self.digits);
         }
         if rhs.negative {
             self.negative = !self.negative
@@ -315,7 +320,7 @@ impl Mul for Bigint {
     fn mul(self, rhs: Bigint) -> Bigint {
         let mut copy = self;
         copy *= rhs;
-        return copy;
+        copy
     }
 }
 
@@ -325,7 +330,66 @@ impl<'a> Mul for &'a Bigint {
     fn mul(self, rhs: &'a Bigint) -> Bigint {
         let mut copy = self.clone();
         copy *= rhs.clone();
-        return copy;
+        copy
+    }
+}
+
+fn div_digits(lhs: &DigVec, rhs: &DigVec) -> (DigVec, DigVec) {
+    let mut div: DigVec = vec![];
+    let mut rem: DigVec = vec![];
+
+    for &lhs_digit in lhs.iter().rev() {
+        rem.insert(0, lhs_digit);
+        normalize_digits(&mut rem);
+        let mut multiplied;
+        let mut dmult = 10u8;
+        while {
+            dmult -= 1;
+            multiplied = mul_by_single(rhs, dmult);
+            cmp_digits(&multiplied, &rem) == Ordering::Greater
+        } {}
+        if dmult != 0 {
+            sub_digits(&mut rem, &multiplied);
+            normalize_digits(&mut rem);
+        }
+        div.push(dmult);
+    }
+    div.reverse();
+
+    (div, rem)
+}
+
+impl DivAssign for Bigint {
+    fn div_assign(&mut self, rhs: Bigint) {
+        if rhs.digits.is_empty() {
+            panic!("division by zero");
+        }
+        let (digits, _) = div_digits(&self.digits, &rhs.digits);
+        self.digits = digits;
+        if rhs.negative {
+            self.negative = !self.negative
+        }
+        self.normalize();
+    }
+}
+
+impl Div for Bigint {
+    type Output = Bigint;
+
+    fn div(self, rhs: Bigint) -> Bigint {
+        let mut copy = self;
+        copy /= rhs;
+        copy
+    }
+}
+
+impl<'a> Div for &'a Bigint {
+    type Output = Bigint;
+
+    fn div(self, rhs: &'a Bigint) -> Bigint {
+        let mut copy = self.clone();
+        copy /= rhs.clone();
+        copy
     }
 }
 

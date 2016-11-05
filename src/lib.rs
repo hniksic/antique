@@ -86,12 +86,25 @@ mod tests {
             (1, 1), (19, 11), (100, 0), (100, 101), (1, 100), (10, 10)
         ].iter() {
             for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
+                let result = op1.as_bigint() * op2.as_bigint();
                 let expected = op1 * op2;
                 println!("{} * {} = {}", op1, op2, expected);
-                println!("-> {} * {} = {}", op1.as_bigint(), op2.as_bigint(),
-                         op1.as_bigint() * op2.as_bigint());
-                assert!(op1.as_bigint() * op2.as_bigint() == expected.as_bigint());
+                println!("-> {} * {} = {}", op1.as_bigint(), op2.as_bigint(), result);
+                assert!(result == expected.as_bigint());
             }
+        }
+    }
+
+    #[test]
+    fn div() {
+        for &(op1, op2) in [
+            (1, 1), (19, 11), (0, 10), (100, 101), (1, 100), (10, 10), (13, 3),
+        ].iter() {
+            let result = op1.as_bigint() / op2.as_bigint();
+            let expected = op1 / op2;
+            println!("{} / {} = {}", op1, op2, expected);
+            println!("-> {} / {} = {}", op1.as_bigint(), op2.as_bigint(), result);
+            assert!(result == expected.as_bigint());
         }
     }
 }
