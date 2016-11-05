@@ -36,20 +36,22 @@ mod tests {
 
     #[test]
     fn add_assign() {
-        for &(s1, s2, expected) in [
+        for &(op1, op2) in [
             // simplest case
-            (15, 11, 26),
+            (15, 11),
             // different number of digits
-            (15, 1, 16),
+            (15, 1),
             // carry
-            (15, 18, 33),
+            (15, 18),
             // carry and an additional digit
-            (99, 1, 100),
+            (99, 1),
         ].iter() {
-            let mut x = s1.as_bigint();
-            let y = s2.as_bigint();
-            x += y;
-            assert!(x == expected.as_bigint());
+            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
+                let mut x = op1.as_bigint();
+                let y = op2.as_bigint();
+                x += y;
+                assert!(x == (op1 + op2).as_bigint());
+            }
         }
     }
 
@@ -63,5 +65,18 @@ mod tests {
     fn neg() {
         assert!(-(15.as_bigint()) == (-15).as_bigint());
         assert!(-((-15).as_bigint()) == 15.as_bigint());
+    }
+
+    #[test]
+    fn sub() {
+        for &(op1, op2) in [
+            (1, 1), (19, 11), (100, 1), (100, 101), (1, 100), (10, 10)
+        ].iter() {
+            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
+                let expected = op1 - op2;
+                println!("{} - {} = {}", op1, op2, expected);
+                assert!(op1.as_bigint() - op2.as_bigint() == expected.as_bigint());
+            }
+        }
     }
 }

@@ -206,8 +206,8 @@ impl SubAssign for Bigint {
                 => *self = -(-self.clone() + rhs),
             (true, true) | (false, false)
                 =>
-                if *self < rhs {
-                    *self = -(&-rhs - self)
+                if let Ordering::Less = cmp_digits(&self.digits, &rhs.digits) {
+                    *self = -(&rhs - &*self)
                 } else {
                     sub_digits(&mut self.digits, &rhs.digits);
                     self.normalize();
