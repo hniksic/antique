@@ -58,25 +58,24 @@ impl Bigint {
 }
 
 #[derive(Debug)]
-pub struct ParseError(());
+pub struct ParseError(String);
 
 impl fmt::Display for ParseError {
     fn fmt(&self, fmt: &mut fmt::Formatter) -> fmt::Result {
-        fmt.write_str(self.description())
+        let ParseError(ref msg) = *self;
+        fmt.write_str(&msg)
     }
 }
 
 impl Error for ParseError {
-    fn description(&self) -> &str {
-        "garbage in input"
-    }
+    fn description(&self) -> &str {"unparsable input string"}
 }
 
 impl FromStr for Bigint {
     type Err = ParseError;
 
     fn from_str(s: &str) -> Result<Bigint, ParseError> {
-        let mut bigint: Bigint = Bigint {..Default::default()};
+        let mut bigint = Bigint {..Default::default()};
         let mut chars = s.chars().peekable();
         match chars.peek() {
             Some(&'+') => { chars.next(); }
@@ -85,10 +84,12 @@ impl FromStr for Bigint {
         }
         // reject string without digits
         if chars.peek().is_none() {
-            return Err(ParseError(()));
+            return Err(ParseError("no digits in input".to_string()));
         }
         for c in chars {
-            let d = try!(c.to_digit(10).ok_or(ParseError(())));
+            let d = try!(c.to_digit(10).ok_or(
+                ParseError(
+                    format!("non-digit '{}' in input", c))));
             bigint.digits.push(d as u8);
         }
         bigint.digits.reverse();
