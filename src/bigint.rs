@@ -6,8 +6,7 @@ use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign, RemAssign, ShrAssign,
 use std::ops::{Add, Sub, Mul, Div, Rem, Shr, Shl};
 use std::ops::Neg;
 
-use std::cmp::Ord;
-use std::cmp::Ordering;
+use std::cmp::{Ord, Ordering};
 
 type DigVec = Vec<u8>;
 
@@ -22,11 +21,7 @@ fn normalize_digits(digits: &mut DigVec) {
     }
 }
 
-#[derive(Default)]
-#[derive(Debug)]
-#[derive(Eq)]
-#[derive(PartialEq)]
-#[derive(Clone)]
+#[derive(Default, Debug, Eq, PartialEq, Clone)]
 pub struct Bigint {
     negative: bool,
     digits: DigVec,
@@ -140,13 +135,13 @@ fn sub_digits(lhs: &mut DigVec, rhs: &DigVec) {
     let mut carry = 0u8;
     while it_rhs.peek().is_some() || carry != 0 {
         let mut d1 = it_lhs.next().unwrap();
-        let decval = it_rhs.next().unwrap_or(&0) + carry;
-        if *d1 >= decval {
-            *d1 -= decval;
+        let subval = it_rhs.next().unwrap_or(&0) + carry;
+        if *d1 >= subval {
+            *d1 -= subval;
             carry = 0;
         }
         else {
-            *d1 += 10 - decval;
+            *d1 += 10 - subval;
             carry = 1;
         }
     }
