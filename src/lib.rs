@@ -151,4 +151,32 @@ mod tests {
         &x >> 3;
         assert!(x == 10.as_bigint());
     }
+
+/*
+    fn gcd(a: &Bigint, b: &Bigint) -> Bigint {
+        let (mut a, mut b) = (a.clone(), b.clone());
+        let zero = Bigint::from(0);
+        while b != zero {
+            let t = a;
+            a = b.clone();
+            b = t % b;
+        }
+        a
+    }
+
+    use std::time;
+
+    #[test]
+    fn bench_gcd() {
+        let t0 = time::Instant::now();
+        for _ in 0..1_000 {
+            let n1 = Bigint::from(812072349324047u64);
+            let n2 = Bigint::from(2109371232132u64);
+            gcd(&n1, &n2);
+        }
+        let elapsed = t0.elapsed();
+        println!("T = {}", elapsed.as_secs() as f64
+                 + elapsed.subsec_nanos() as f64/ 1_000_000_000.0);
+    }
+*/
 }
