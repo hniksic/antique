@@ -211,11 +211,7 @@ impl Ord for Bigint {
             (false, true) => Ordering::Greater,
             (true, false) => Ordering::Less,
             (false, false) => cmp_digits(&self.digits, &rhs.digits),
-            (true, true) => match cmp_digits(&self.digits, &rhs.digits) {
-                Ordering::Greater => Ordering::Less,
-                Ordering::Less => Ordering::Greater,
-                Ordering::Equal => Ordering::Equal,
-            }
+            (true, true) => cmp_digits(&rhs.digits, &self.digits),
         }
     }
 }
