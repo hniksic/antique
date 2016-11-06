@@ -51,7 +51,7 @@ impl Bigint {
     pub fn pow(self, exp: u64) -> Bigint {
         let mut ret = Bigint::from(1);
         for _ in 0..exp {
-            ret *= self.clone();
+            ret *= &self;
         }
         ret
     }
@@ -152,37 +152,28 @@ fn sub_digits(lhs: &mut DigVec, rhs: &DigVec) {
     assert!(carry == 0);
 }
 
-impl AddAssign for Bigint {
-    fn add_assign(&mut self, rhs: Bigint) {
+impl<'a> AddAssign<&'a Bigint> for Bigint {
+    fn add_assign(&mut self, rhs: &'a Bigint) {
         match (self.negative, rhs.negative) {
             (false, true)
-                => *self -= -rhs,
+                => *self -= &-rhs,
             (true, false)
-                => *self = -(-self.clone() - rhs),
+                => *self = -(-&*self - rhs),
             (true, true) | (false, false)
                 => add_digits(&mut self.digits, &rhs.digits),
         }
     }
 }
 
-impl Add for Bigint {
-    type Output = Bigint;
-
-    fn add(self, rhs: Bigint) -> Bigint {
-        let mut copy = self;
-        copy += rhs;
-        copy
-    }
-}
-
 impl Neg for Bigint {
     type Output = Bigint;
 
-    fn neg(mut self) -> Bigint {
-        if !self.digits.is_empty() {
-            self.negative = !self.negative;
+    fn neg(self) -> Bigint {
+        let mut clone = self.clone();
+        if !clone.digits.is_empty() {
+            clone.negative = !clone.negative;
         }
-        self
+        clone
     }
 }
 
@@ -190,7 +181,11 @@ impl<'a> Neg for &'a Bigint {
     type Output = Bigint;
 
     fn neg(self) -> Bigint {
-        -self.clone()
+        let mut clone = self.clone();
+        if !clone.digits.is_empty() {
+            clone.negative = !clone.negative;
+        }
+        clone
     }
 }
 
@@ -229,17 +224,17 @@ impl Ord for Bigint {
     }
 }
 
-impl SubAssign for Bigint {
-    fn sub_assign(&mut self, rhs: Bigint) {
+impl<'a> SubAssign<&'a Bigint> for Bigint {
+    fn sub_assign(&mut self, rhs: &'a Bigint) {
         match (self.negative, rhs.negative) {
             (false, true)
-                => *self += -rhs,
+                => *self += &-rhs,
             (true, false)
-                => *self = -(-self.clone() + rhs),
+                => *self = -(-&*self + rhs),
             (true, true) | (false, false)
                 =>
                 if let Ordering::Less = cmp_digits(&self.digits, &rhs.digits) {
-                    *self = -(&rhs - &*self)
+                    *self = -(rhs.clone() - &*self)
                 } else {
                     sub_digits(&mut self.digits, &rhs.digits);
                     self.normalize();
@@ -248,25 +243,6 @@ impl SubAssign for Bigint {
     }
 }
 
-impl Sub for Bigint {
-    type Output = Bigint;
-
-    fn sub(self, rhs: Bigint) -> Bigint {
-        let mut copy = self;
-        copy -= rhs;
-        copy
-    }
-}
-
-impl<'a> Sub for &'a Bigint {
-    type Output = Bigint;
-
-    fn sub(self, rhs: &'a Bigint) -> Bigint {
-        let mut copy = self.clone();
-        copy -= rhs.clone();
-        copy
-    }
-}
 
 fn mul_by_single(dv: &DigVec, d: u8) -> DigVec {
     if d == 0 {
@@ -302,8 +278,8 @@ fn mul_digits(lhs: &DigVec, rhs: &DigVec) -> DigVec {
     accum
 }
 
-impl MulAssign for Bigint {
-    fn mul_assign(&mut self, rhs: Bigint) {
+impl<'a> MulAssign<&'a Bigint> for Bigint {
+    fn mul_assign(&mut self, rhs: &'a Bigint) {
         if rhs.digits.len() < self.digits.len() {
             self.digits = mul_digits(&self.digits, &rhs.digits);
         } else {
@@ -313,26 +289,6 @@ impl MulAssign for Bigint {
             self.negative = !self.negative
         }
         self.normalize();
-    }
-}
-
-impl Mul for Bigint {
-    type Output = Bigint;
-
-    fn mul(self, rhs: Bigint) -> Bigint {
-        let mut copy = self;
-        copy *= rhs;
-        copy
-    }
-}
-
-impl<'a> Mul for &'a Bigint {
-    type Output = Bigint;
-
-    fn mul(self, rhs: &'a Bigint) -> Bigint {
-        let mut copy = self.clone();
-        copy *= rhs.clone();
-        copy
     }
 }
 
@@ -361,8 +317,8 @@ fn div_digits(lhs: &DigVec, rhs: &DigVec) -> (DigVec, DigVec) {
     (div, rem)
 }
 
-impl DivAssign for Bigint {
-    fn div_assign(&mut self, rhs: Bigint) {
+impl<'a> DivAssign<&'a Bigint> for Bigint {
+    fn div_assign(&mut self, rhs: &'a Bigint) {
         if rhs.digits.is_empty() {
             panic!("division or modulo by zero");
         }
@@ -375,28 +331,8 @@ impl DivAssign for Bigint {
     }
 }
 
-impl Div for Bigint {
-    type Output = Bigint;
-
-    fn div(self, rhs: Bigint) -> Bigint {
-        let mut copy = self;
-        copy /= rhs;
-        copy
-    }
-}
-
-impl<'a> Div for &'a Bigint {
-    type Output = Bigint;
-
-    fn div(self, rhs: &'a Bigint) -> Bigint {
-        let mut copy = self.clone();
-        copy /= rhs.clone();
-        copy
-    }
-}
-
-impl RemAssign for Bigint {
-    fn rem_assign(&mut self, rhs: Bigint) {
+impl<'a> RemAssign<&'a Bigint> for Bigint {
+    fn rem_assign(&mut self, rhs: &'a Bigint) {
         if rhs.digits.is_empty() {
             panic!("division or modulo by zero");
         }
@@ -406,61 +342,73 @@ impl RemAssign for Bigint {
     }
 }
 
-impl Rem for Bigint {
-    type Output = Bigint;
-
-    fn rem(self, rhs: Bigint) -> Bigint {
-        let mut copy = self;
-        copy %= rhs;
-        copy
+impl ShlAssign<u64> for Bigint {
+    fn shl_assign(&mut self, rhs: u64) {
+        for _ in 0..rhs {
+            *self *= &Bigint::from(2);
+        }
     }
 }
 
-impl<'a> Rem for &'a Bigint {
-    type Output = Bigint;
-
-    fn rem(self, rhs: &'a Bigint) -> Bigint {
-        let mut copy = self.clone();
-        copy %= rhs.clone();
-        copy
-    }
+impl<'a> ShlAssign<&'a u64> for Bigint {
+    fn shl_assign(&mut self, rhs: &'a u64) { *self <<= *rhs }
 }
 
 impl ShrAssign<u64> for Bigint {
     fn shr_assign(&mut self, rhs: u64) {
         for _ in 0..rhs {
-            *self /= Bigint::from(2);
+            *self /= &Bigint::from(2);
         }
     }
 }
 
-impl Shr<u64> for Bigint {
-    type Output = Bigint;
-
-    fn shr(self, rhs: u64) -> Bigint {
-        let mut copy = self;
-        copy >>= rhs;
-        copy
-    }
+impl<'a> ShrAssign<&'a u64> for Bigint {
+    fn shr_assign(&mut self, rhs: &'a u64) { *self >>= *rhs }
 }
 
-impl ShlAssign<u64> for Bigint {
-    fn shl_assign(&mut self, rhs: u64) {
-        for _ in 0..rhs {
-            *self *= Bigint::from(2);
+macro_rules! def_trait_with_assign {
+    ($trait_: ident,
+     $meth: ident,
+     $op: tt,
+     $rhs_type: ty) => {
+        impl<'a> $trait_<&'a $rhs_type> for Bigint {
+            type Output = Bigint;
+            fn $meth(mut self, rhs: &'a $rhs_type) -> Bigint {self $op rhs; self}
+        }
+        impl<'a, 'b> $trait_<&'a $rhs_type> for &'b Bigint {
+            type Output = Bigint;
+            fn $meth(self, rhs: &'a $rhs_type) -> Bigint {
+                let mut clone = self.clone();
+                clone $op rhs;
+                clone
+            }
+        }
+        impl<'a> $trait_<$rhs_type> for &'a Bigint {
+            type Output = Bigint;
+            fn $meth(self, rhs: $rhs_type) -> Bigint {
+                let mut clone = self.clone();
+                clone $op &rhs;
+                clone
+            }
+        }
+        impl $trait_<$rhs_type> for Bigint {
+            type Output = Bigint;
+            fn $meth(self, rhs: $rhs_type) -> Bigint {
+                let mut clone = self.clone();
+                clone $op &rhs;
+                clone
+            }
         }
     }
 }
 
-impl Shl<u64> for Bigint {
-    type Output = Bigint;
-
-    fn shl(self, rhs: u64) -> Bigint {
-        let mut copy = self;
-        copy <<= rhs;
-        copy
-    }
-}
+def_trait_with_assign!(Add, add, +=, Bigint);
+def_trait_with_assign!(Sub, sub, -=, Bigint);
+def_trait_with_assign!(Mul, mul, *=, Bigint);
+def_trait_with_assign!(Div, div, /=, Bigint);
+def_trait_with_assign!(Rem, rem, %=, Bigint);
+def_trait_with_assign!(Shl, shl, <<=, u64);
+def_trait_with_assign!(Shr, shr, >>=, u64);
 
 impl fmt::Display for Bigint {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {

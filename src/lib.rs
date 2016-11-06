@@ -48,7 +48,7 @@ mod tests {
             for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
                 let mut x = op1.as_bigint();
                 let y = op2.as_bigint();
-                x += y;
+                x += &y;
                 assert!(x == (op1 + op2).as_bigint());
             }
         }
@@ -146,5 +146,9 @@ mod tests {
         assert!(13.as_bigint() >> 2 == 3.as_bigint());
         assert!(1.as_bigint() >> 10 == 0.as_bigint());
         assert!(5.as_bigint() >> 0 == 5.as_bigint());
+
+        let x = 10.as_bigint();
+        &x >> 3;
+        assert!(x == 10.as_bigint());
     }
 }
