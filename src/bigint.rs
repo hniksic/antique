@@ -164,12 +164,11 @@ impl<'a> AddAssign<&'a Bigint> for Bigint {
 impl Neg for Bigint {
     type Output = Bigint;
 
-    fn neg(self) -> Bigint {
-        let mut clone = self.clone();
-        if !clone.digits.is_empty() {
-            clone.negative = !clone.negative;
+    fn neg(mut self) -> Bigint {
+        if !self.digits.is_empty() {
+            self.negative = !self.negative;
         }
-        clone
+        self
     }
 }
 
@@ -177,11 +176,7 @@ impl<'a> Neg for &'a Bigint {
     type Output = Bigint;
 
     fn neg(self) -> Bigint {
-        let mut clone = self.clone();
-        if !clone.digits.is_empty() {
-            clone.negative = !clone.negative;
-        }
-        clone
+        -self.clone()
     }
 }
 
@@ -226,7 +221,7 @@ impl<'a> SubAssign<&'a Bigint> for Bigint {
             (true, true) | (false, false)
                 =>
                 if let Ordering::Less = cmp_digits(&self.digits, &rhs.digits) {
-                    *self = -(rhs.clone() - &*self)
+                    *self = -(rhs - &*self)
                 } else {
                     sub_digits(&mut self.digits, &rhs.digits);
                     self.normalize();
