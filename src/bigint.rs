@@ -70,7 +70,7 @@ impl FromStr for Bigint {
     type Err = ParseError;
 
     fn from_str(s: &str) -> Result<Bigint, ParseError> {
-        let mut bigint = Bigint {..Default::default()};
+        let mut bigint = Bigint::default();
         let mut chars = s.chars().peekable();
         match chars.peek() {
             Some(&'+') => { chars.next(); }
@@ -405,7 +405,7 @@ impl fmt::Display for Bigint {
 
 impl From<i64> for Bigint {
     fn from(mut num: i64) -> Bigint {
-        let mut bigint: Bigint = Bigint {..Default::default()};
+        let mut bigint = Bigint::default();
         if num < 0 {
             bigint.negative = true;
             num = -num;
@@ -420,7 +420,7 @@ impl From<i64> for Bigint {
 
 impl From<u64> for Bigint {
     fn from(mut num: u64) -> Bigint {
-        let mut bigint: Bigint = Bigint {..Default::default()};
+        let mut bigint = Bigint::default();
         while num != 0 {
             bigint.digits.push((num % 10) as u8);
             num /= 10;
