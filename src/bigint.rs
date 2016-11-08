@@ -404,17 +404,14 @@ impl fmt::Display for Bigint {
 }
 
 impl From<i64> for Bigint {
-    fn from(mut num: i64) -> Bigint {
-        let mut bigint = Bigint::default();
-        if num < 0 {
-            bigint.negative = true;
-            num = -num;
+    fn from(num: i64) -> Bigint {
+        if num >= 0 {
+            Bigint::from(num as u64)
+        } else if num != i64::min_value() {
+            -Bigint::from(-num as u64)
+        } else {
+            -Bigint::from(1u64 << 63)
         }
-        while num != 0 {
-            bigint.digits.push((num % 10) as u8);
-            num /= 10;
-        }
-        bigint
     }
 }
 
