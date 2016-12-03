@@ -10,11 +10,6 @@ use std::cmp::{Ord, Ordering};
 
 type DigVec = Vec<u8>;
 
-// fn digvec_str(dv: &DigVec) -> String {
-//     let out = String::new();
-//     Bigint::print_digits(dv, out)
-// }
-
 fn normalize_digits(digits: &mut DigVec) {
     while let Some(&0) = digits.last() {
         digits.pop();
