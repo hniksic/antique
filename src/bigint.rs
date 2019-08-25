@@ -108,7 +108,7 @@ fn add_digits(lhs: &mut DigVec, rhs: &DigVec) {
         let mut carry = 0u8;
 
         while it_rhs.peek().is_some() || carry != 0 {
-            let mut d1 = it_lhs.next().unwrap_or_else(|| {
+            let d1 = it_lhs.next().unwrap_or_else(|| {
                 more.push(0);
                 more.last_mut().unwrap()
             });
@@ -129,7 +129,7 @@ fn sub_digits(lhs: &mut DigVec, rhs: &DigVec) {
 
     let mut carry = 0u8;
     while it_rhs.peek().is_some() || carry != 0 {
-        let mut d1 = it_lhs.next().unwrap();
+        let d1 = it_lhs.next().unwrap();
         let subval = it_rhs.next().unwrap_or(&0) + carry;
         if *d1 >= subval {
             *d1 -= subval;
