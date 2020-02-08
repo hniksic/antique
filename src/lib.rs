@@ -3,7 +3,6 @@ mod bigint;
 #[cfg(test)]
 mod tests {
     use crate::bigint::Bigint;
-    use std::thread;
 
     // it's easier to type 10.as_bigint() that Bigint::from(10)
     trait AsBigint {
@@ -29,9 +28,7 @@ mod tests {
     fn parse_bad() {
         for bad in ["++123", "abc123", "-+123", "", "foo"].iter() {
             let bad = bad.to_string();
-            assert!(thread::spawn(move || {
-                bad.parse::<Bigint>().unwrap()
-            }).join().is_err());
+            assert!(bad.parse::<Bigint>().is_err());
         }
     }
 
