@@ -77,9 +77,9 @@ impl FromStr for Bigint {
             return Err(ParseError("no digits in input".to_string()));
         }
         for c in chars {
-            let d = try!(c.to_digit(10).ok_or(
+            let d = c.to_digit(10).ok_or(
                 ParseError(
-                    format!("non-digit '{}' in input", c))));
+                    format!("non-digit '{}' in input", c)))?;
             bigint.digits.push(d as u8);
         }
         bigint.digits.reverse();

@@ -2,7 +2,7 @@ mod bigint;
 
 #[cfg(test)]
 mod tests {
-    use bigint::Bigint;
+    use crate::bigint::Bigint;
     use std::thread;
 
     // it's easier to type 10.as_bigint() that Bigint::from(10)
@@ -148,7 +148,7 @@ mod tests {
         assert!(5.as_bigint() >> 0 == 5.as_bigint());
 
         let x = 10.as_bigint();
-        &x >> 3;
+        let _ = &x >> 3;
         assert!(x == 10.as_bigint());
     }
 
