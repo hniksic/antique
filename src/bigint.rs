@@ -1,10 +1,10 @@
+use std::error::Error;
 use std::fmt;
 use std::str::FromStr;
-use std::error::Error;
 
-use std::ops::{AddAssign, SubAssign, MulAssign, DivAssign, RemAssign, ShrAssign, ShlAssign};
-use std::ops::{Add, Sub, Mul, Div, Rem, Shr, Shl};
 use std::ops::Neg;
+use std::ops::{Add, Div, Mul, Rem, Shl, Shr, Sub};
+use std::ops::{AddAssign, DivAssign, MulAssign, RemAssign, ShlAssign, ShrAssign, SubAssign};
 
 use std::cmp::{Ord, Ordering};
 
@@ -58,7 +58,9 @@ impl fmt::Display for ParseError {
 }
 
 impl Error for ParseError {
-    fn description(&self) -> &str {"unparsable input string"}
+    fn description(&self) -> &str {
+        "unparsable input string"
+    }
 }
 
 impl FromStr for Bigint {
@@ -68,9 +70,14 @@ impl FromStr for Bigint {
         let mut bigint = Bigint::default();
         let mut chars = s.chars().peekable();
         match chars.peek() {
-            Some(&'+') => { chars.next(); }
-            Some(&'-') => { bigint.negative = true; chars.next(); }
-            _ => ()
+            Some(&'+') => {
+                chars.next();
+            }
+            Some(&'-') => {
+                bigint.negative = true;
+                chars.next();
+            }
+            _ => (),
         }
         // reject string without digits
         if chars.peek().is_none() {
@@ -134,8 +141,7 @@ fn sub_digits(lhs: &mut DigVec, rhs: &DigVec) {
         if *d1 >= subval {
             *d1 -= subval;
             carry = 0;
-        }
-        else {
+        } else {
             *d1 += 10 - subval;
             carry = 1;
         }
@@ -146,12 +152,9 @@ fn sub_digits(lhs: &mut DigVec, rhs: &DigVec) {
 impl<'a> AddAssign<&'a Bigint> for Bigint {
     fn add_assign(&mut self, rhs: &'a Bigint) {
         match (self.negative, rhs.negative) {
-            (false, true)
-                => *self -= &-rhs,
-            (true, false)
-                => *self = -(-&*self - rhs),
-            (true, true) | (false, false)
-                => add_digits(&mut self.digits, &rhs.digits),
+            (false, true) => *self -= &-rhs,
+            (true, false) => *self = -(-&*self - rhs),
+            (true, true) | (false, false) => add_digits(&mut self.digits, &rhs.digits),
         }
     }
 }
@@ -178,12 +181,12 @@ impl<'a> Neg for &'a Bigint {
 fn cmp_digits(lhs: &DigVec, rhs: &DigVec) -> Ordering {
     let len_cmp = lhs.len().cmp(&rhs.len());
     if len_cmp != Ordering::Equal {
-        return len_cmp
+        return len_cmp;
     }
     for (d1, d2) in lhs.iter().zip(rhs.iter()).rev() {
         let cmp = d1.cmp(d2);
         if cmp != Ordering::Equal {
-            return cmp
+            return cmp;
         }
     }
     Ordering::Equal
@@ -209,27 +212,24 @@ impl Ord for Bigint {
 impl<'a> SubAssign<&'a Bigint> for Bigint {
     fn sub_assign(&mut self, rhs: &'a Bigint) {
         match (self.negative, rhs.negative) {
-            (false, true)
-                => *self += &-rhs,
-            (true, false)
-                => *self = -(-&*self + rhs),
-            (true, true) | (false, false)
-                =>
+            (false, true) => *self += &-rhs,
+            (true, false) => *self = -(-&*self + rhs),
+            (true, true) | (false, false) => {
                 if let Ordering::Less = cmp_digits(&self.digits, &rhs.digits) {
                     *self = -(rhs - &*self)
                 } else {
                     sub_digits(&mut self.digits, &rhs.digits);
                     self.normalize();
-                },
+                }
+            }
         }
     }
 }
 
-
 fn mul_by_single(dv: &DigVec, d: u8) -> DigVec {
     if d == 0 {
         let ret = vec![];
-        return ret
+        return ret;
     }
     if d == 1 {
         return dv.clone();
@@ -333,7 +333,9 @@ impl ShlAssign<u64> for Bigint {
 }
 
 impl<'a> ShlAssign<&'a u64> for Bigint {
-    fn shl_assign(&mut self, rhs: &'a u64) { *self <<= *rhs }
+    fn shl_assign(&mut self, rhs: &'a u64) {
+        *self <<= *rhs
+    }
 }
 
 impl ShrAssign<u64> for Bigint {
@@ -345,7 +347,9 @@ impl ShrAssign<u64> for Bigint {
 }
 
 impl<'a> ShrAssign<&'a u64> for Bigint {
-    fn shr_assign(&mut self, rhs: &'a u64) { *self >>= *rhs }
+    fn shr_assign(&mut self, rhs: &'a u64) {
+        *self >>= *rhs
+    }
 }
 
 macro_rules! def_trait_with_assign {
@@ -424,16 +428,20 @@ impl From<u64> for Bigint {
 macro_rules! define_signed_conv {
     ($t: ty) => {
         impl From<$t> for Bigint {
-            fn from(num: $t) -> Bigint { Bigint::from(num as i64) }
+            fn from(num: $t) -> Bigint {
+                Bigint::from(num as i64)
+            }
         }
-    }
+    };
 }
 macro_rules! define_unsigned_conv {
     ($t: ty) => {
         impl From<$t> for Bigint {
-            fn from(num: $t) -> Bigint { Bigint::from(num as u64) }
+            fn from(num: $t) -> Bigint {
+                Bigint::from(num as u64)
+            }
         }
-    }
+    };
 }
 
 define_signed_conv!(i8);
