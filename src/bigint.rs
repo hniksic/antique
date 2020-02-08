@@ -32,10 +32,9 @@ impl Bigint {
         }
     }
 
-    fn print_digits(digits: &DigVec, mut out: String) -> String {
+    fn print_digits(digits: &DigVec, out: &mut String) {
         out.extend(digits.iter().rev()
                    .map(|d| (d + '0' as u8) as char));
-        out
     }
 
     pub fn pow(self, exp: u64) -> Bigint {
@@ -97,34 +96,30 @@ impl FromStr for Bigint {
 
 impl<'a> From<&'a Bigint> for String {
     fn from(bigint: &'a Bigint) -> String {
-        let ret = match bigint.negative {
-            false => String::new(),
-            true => String::from("-"),
-        };
-        Bigint::print_digits(&bigint.digits, ret)
+        let mut ret = String::from(if bigint.negative { "-" } else { "" });
+        Bigint::print_digits(&bigint.digits, &mut ret);
+        ret
     }
 }
 
 fn add_digits(lhs: &mut DigVec, rhs: &DigVec) {
     let mut more: DigVec = vec![];
 
-    {
-        let mut it_lhs = lhs.iter_mut();
-        let mut it_rhs = rhs.iter().peekable();
+    let mut it_lhs = lhs.iter_mut();
+    let mut it_rhs = rhs.iter().peekable();
 
-        let mut carry = 0u8;
+    let mut carry = 0u8;
 
-        while it_rhs.peek().is_some() || carry != 0 {
-            let d1 = it_lhs.next().unwrap_or_else(|| {
-                more.push(0);
-                more.last_mut().unwrap()
-            });
-            let d2 = *it_rhs.next().unwrap_or(&0);
+    while it_rhs.peek().is_some() || carry != 0 {
+        let d1 = it_lhs.next().unwrap_or_else(|| {
+            more.push(0);
+            more.last_mut().unwrap()
+        });
+        let d2 = *it_rhs.next().unwrap_or(&0);
 
-            let sum = *d1 + d2 + carry;
-            *d1 = sum % 10;
-            carry = sum / 10;
-        }
+        let sum = *d1 + d2 + carry;
+        *d1 = sum % 10;
+        carry = sum / 10;
     }
 
     lhs.extend(more);
