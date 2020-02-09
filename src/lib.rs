@@ -4,12 +4,12 @@ mod bigint;
 mod tests {
     use crate::bigint::Bigint;
 
-    // it's easier to type 10.as_bigint() that Bigint::from(10)
-    trait AsBigint {
-        fn as_bigint(self) -> Bigint;
+    // it's easier to type 10.into_bigint() that Bigint::from(10)
+    trait IntoBigint {
+        fn into_bigint(self) -> Bigint;
     }
-    impl AsBigint for i32 {
-        fn as_bigint(self) -> Bigint {
+    impl IntoBigint for i32 {
+        fn into_bigint(self) -> Bigint {
             Bigint::from(self)
         }
     }
@@ -26,15 +26,14 @@ mod tests {
 
     #[test]
     fn parse_bad() {
-        for bad in ["++123", "abc123", "-+123", "", "foo"].iter() {
-            let bad = bad.to_string();
+        for bad in &["++123", "abc123", "-+123", "", "foo"] {
             assert!(bad.parse::<Bigint>().is_err());
         }
     }
 
     #[test]
     fn add_assign() {
-        for &(op1, op2) in [
+        for &(op1, op2) in &[
             // simplest case
             (15, 11),
             // different number of digits
@@ -43,57 +42,55 @@ mod tests {
             (15, 18),
             // carry and an additional digit
             (99, 1),
-        ]
-        .iter()
-        {
-            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
-                let mut x = op1.as_bigint();
-                let y = op2.as_bigint();
+        ] {
+            for &(op1, op2) in &[(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)] {
+                let mut x = op1.into_bigint();
+                let y = op2.into_bigint();
                 x += &y;
-                assert!(x == (op1 + op2).as_bigint());
+                assert!(x == (op1 + op2).into_bigint());
             }
         }
     }
 
     #[test]
     fn add() {
-        assert!(15.as_bigint() + 11.as_bigint() == 26.as_bigint());
-        assert!(99.as_bigint() + 1.as_bigint() == 100.as_bigint());
+        assert!(15.into_bigint() + 11.into_bigint() == 26.into_bigint());
+        assert!(99.into_bigint() + 1.into_bigint() == 100.into_bigint());
     }
 
     #[test]
     fn neg() {
-        assert!(-(15.as_bigint()) == (-15).as_bigint());
-        assert!(-((-15).as_bigint()) == 15.as_bigint());
+        assert!(-(15.into_bigint()) == (-15).into_bigint());
+        assert!(-((-15).into_bigint()) == 15.into_bigint());
     }
 
     #[test]
     fn sub() {
-        for &(op1, op2) in [(1, 1), (19, 11), (100, 1), (100, 101), (1, 100), (10, 10)].iter() {
-            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
+        for &(op1, op2) in &[(1, 1), (19, 11), (100, 1), (100, 101), (1, 100), (10, 10)] {
+            for &(op1, op2) in &[(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)] {
                 let expected = op1 - op2;
                 println!("{} - {} = {}", op1, op2, expected);
-                assert!(op1.as_bigint() - op2.as_bigint() == expected.as_bigint());
+                assert!(op1.into_bigint() - op2.into_bigint() == expected.into_bigint());
             }
         }
     }
 
     #[test]
     fn mul() {
-        for &(op1, op2) in [(1, 1), (19, 11), (100, 0), (100, 101), (1, 100), (10, 10)].iter() {
-            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
-                let result = op1.as_bigint() * op2.as_bigint();
+        for &(op1, op2) in &[(1, 1), (19, 11), (100, 0), (100, 101), (1, 100), (10, 10)] {
+            for &(op1, op2) in &[(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)] {
+                let result = op1.into_bigint() * op2.into_bigint();
                 let expected = op1 * op2;
                 println!("{} * {} = {}", op1, op2, expected);
-                println!("-> {} * {} = {}", op1.as_bigint(), op2.as_bigint(), result);
-                assert!(result == expected.as_bigint());
+                println!("-> {} * {} = {}", op1.into_bigint(), op2.into_bigint(), result);
+                assert!(result == expected.into_bigint());
             }
         }
     }
 
     #[test]
     fn div() {
-        for &(op1, op2) in [
+        for &(op1, op2) in &[
             (1, 1),
             (19, 11),
             (0, 10),
@@ -101,20 +98,18 @@ mod tests {
             (1, 100),
             (10, 10),
             (13, 3),
-        ]
-        .iter()
-        {
-            let result = op1.as_bigint() / op2.as_bigint();
+        ] {
+            let result = op1.into_bigint() / op2.into_bigint();
             let expected = op1 / op2;
             println!("{} / {} = {}", op1, op2, expected);
-            println!("-> {} / {} = {}", op1.as_bigint(), op2.as_bigint(), result);
-            assert!(result == expected.as_bigint());
+            println!("-> {} / {} = {}", op1.into_bigint(), op2.into_bigint(), result);
+            assert!(result == expected.into_bigint());
         }
     }
 
     #[test]
     fn rem() {
-        for &(op1, op2) in [
+        for &(op1, op2) in &[
             (1, 1),
             (19, 11),
             (0, 10),
@@ -122,49 +117,47 @@ mod tests {
             (1, 100),
             (10, 10),
             (13, 3),
-        ]
-        .iter()
-        {
-            for &(op1, op2) in [(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)].iter() {
-                let result = op1.as_bigint() % op2.as_bigint();
+        ] {
+            for &(op1, op2) in &[(op1, op2), (-op1, op2), (op1, -op2), (-op1, -op2)] {
+                let result = op1.into_bigint() % op2.into_bigint();
                 let expected = op1 % op2;
                 println!("{} / {} = {}", op1, op2, expected);
-                println!("-> {} / {} = {}", op1.as_bigint(), op2.as_bigint(), result);
-                assert!(result == expected.as_bigint());
+                println!("-> {} / {} = {}", op1.into_bigint(), op2.into_bigint(), result);
+                assert!(result == expected.into_bigint());
             }
         }
     }
 
     #[test]
     fn conv() {
-        assert!(Bigint::from(12.5f64) == 12.as_bigint());
-        assert!(Bigint::from(3.14f32) == 3.as_bigint());
+        assert!(Bigint::from(12.5f64) == 12.into_bigint());
+        assert!(Bigint::from(3.14f32) == 3.into_bigint());
     }
 
     #[test]
     fn pow() {
-        assert!(2.as_bigint().pow(3) == 8.as_bigint());
-        assert!(100.as_bigint().pow(0) == 1.as_bigint());
-        assert!(0.as_bigint().pow(0) == 1.as_bigint());
+        assert!(2.into_bigint().pow(3) == 8.into_bigint());
+        assert!(100.into_bigint().pow(0) == 1.into_bigint());
+        assert!(0.into_bigint().pow(0) == 1.into_bigint());
         assert!(
-            13.as_bigint().pow(55).to_string()
+            13.into_bigint().pow(55).to_string()
                 == "18487763498758903017821863604872883745551547783010632046513957"
         );
-        assert!(10.as_bigint().pow(100).to_string()
+        assert!(10.into_bigint().pow(100).to_string()
                 == "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
     }
 
     #[test]
     fn shift() {
-        assert!(1.as_bigint() << 10 == 1024.as_bigint());
-        assert!(5.as_bigint() << 0 == 5.as_bigint());
-        assert!(13.as_bigint() >> 2 == 3.as_bigint());
-        assert!(1.as_bigint() >> 10 == 0.as_bigint());
-        assert!(5.as_bigint() >> 0 == 5.as_bigint());
+        assert!(1.into_bigint() << 10 == 1024.into_bigint());
+        assert!(5.into_bigint() << 0 == 5.into_bigint());
+        assert!(13.into_bigint() >> 2 == 3.into_bigint());
+        assert!(1.into_bigint() >> 10 == 0.into_bigint());
+        assert!(5.into_bigint() >> 0 == 5.into_bigint());
 
-        let x = 10.as_bigint();
+        let x = 10.into_bigint();
         let _ = &x >> 3;
-        assert!(x == 10.as_bigint());
+        assert!(x == 10.into_bigint());
     }
 
     /*

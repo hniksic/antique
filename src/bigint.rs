@@ -33,8 +33,7 @@ impl Bigint {
     }
 
     fn print_digits(digits: &DigVec, out: &mut String) {
-        out.extend(digits.iter().rev()
-                   .map(|d| (d + '0' as u8) as char));
+        out.extend(digits.iter().rev().map(|d| (d + '0' as u8) as char));
     }
 
     pub fn pow(self, exp: u64) -> Bigint {
@@ -83,9 +82,9 @@ impl FromStr for Bigint {
             return Err(ParseError("no digits in input".to_string()));
         }
         for c in chars {
-            let d = c.to_digit(10).ok_or(
-                ParseError(
-                    format!("non-digit '{}' in input", c)))?;
+            let d = c
+                .to_digit(10)
+                .ok_or(ParseError(format!("non-digit '{}' in input", c)))?;
             bigint.digits.push(d as u8);
         }
         bigint.digits.reverse();
