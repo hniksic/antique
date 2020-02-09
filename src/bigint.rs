@@ -1,3 +1,4 @@
+use std::char;
 use std::error::Error;
 use std::fmt;
 use std::str::FromStr;
@@ -33,7 +34,12 @@ impl Bigint {
     }
 
     fn print_digits(digits: &DigVec, out: &mut String) {
-        out.extend(digits.iter().rev().map(|d| (d + '0' as u8) as char));
+        out.extend(
+            digits
+                .iter()
+                .rev()
+                .map(|&d| char::from_digit(d as u32, 10).unwrap()),
+        );
     }
 
     pub fn pow(self, exp: u64) -> Bigint {

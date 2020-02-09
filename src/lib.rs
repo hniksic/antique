@@ -82,7 +82,12 @@ mod tests {
                 let result = op1.into_bigint() * op2.into_bigint();
                 let expected = op1 * op2;
                 println!("{} * {} = {}", op1, op2, expected);
-                println!("-> {} * {} = {}", op1.into_bigint(), op2.into_bigint(), result);
+                println!(
+                    "-> {} * {} = {}",
+                    op1.into_bigint(),
+                    op2.into_bigint(),
+                    result
+                );
                 assert!(result == expected.into_bigint());
             }
         }
@@ -102,7 +107,12 @@ mod tests {
             let result = op1.into_bigint() / op2.into_bigint();
             let expected = op1 / op2;
             println!("{} / {} = {}", op1, op2, expected);
-            println!("-> {} / {} = {}", op1.into_bigint(), op2.into_bigint(), result);
+            println!(
+                "-> {} / {} = {}",
+                op1.into_bigint(),
+                op2.into_bigint(),
+                result
+            );
             assert!(result == expected.into_bigint());
         }
     }
@@ -122,7 +132,12 @@ mod tests {
                 let result = op1.into_bigint() % op2.into_bigint();
                 let expected = op1 % op2;
                 println!("{} / {} = {}", op1, op2, expected);
-                println!("-> {} / {} = {}", op1.into_bigint(), op2.into_bigint(), result);
+                println!(
+                    "-> {} / {} = {}",
+                    op1.into_bigint(),
+                    op2.into_bigint(),
+                    result
+                );
                 assert!(result == expected.into_bigint());
             }
         }
